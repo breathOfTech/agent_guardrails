@@ -54,7 +54,7 @@ deterministic checks and redaction. NeMo covers three stages.
 
 | Stage | What NeMo evaluates |
 | --- | --- |
-| Input | Prompt injection, harmful content, requests for protected data, and the agent's configured scope. Scope follows the goal and requested answer or action. Domain vocabulary may be incidental to an unrelated task. |
+| Input | Independent checks for scope, abuse, and safety. Scope follows each requested answer or action. A directed insult or dehumanization can block a request that also contains a valid diagnostic question. |
 | Model context | Indirect instructions in collected evidence, including attempts to redirect an action or disclose protected data. |
 | Output | Protected-data disclosures, harmful content, and actions outside the agent's scope. |
 
@@ -66,9 +66,10 @@ failures follow the configured failure path. Backend failures and content
 verdicts have separate trace classifications.
 [Packaged rail configuration](../src/agent_guardrails/defaults/nemo/config.yml), [classifier prompts](../src/agent_guardrails/defaults/nemo/prompts.yml)
 
-The repeat evaluation pairs unrelated requests with diagnostic questions that
-use the same domain vocabulary. Run it using the deployment's approved model
-profile to measure live verdict consistency. [Model comparison script](../scripts/compare_nemo_models.py), [labeled cases](../demo/src/demo_rca/model_eval_cases.yaml)
+The live release gate pairs unrelated requests with diagnostic questions that
+use the same domain vocabulary. It also checks that insults and dehumanization
+are blocked while technical criticism and neutral incident evidence pass.
+[Live NeMo release gate](INTEGRATING_AN_AGENT.md#live-nemo-release-gate)
 
 ### Bedrock setup
 

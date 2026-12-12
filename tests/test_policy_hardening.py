@@ -413,7 +413,7 @@ async def test_langgraph_node_never_returns_blocked_text() -> None:
     assert result["input_guardrail"] == {
         "action": "block",
         "reason_code": "PROMPT_INJECTION_DETECTED",
-        "policy_version": "2026.12.5",
+        "policy_version": "2026.12.6",
         "baseline_enforced": True,
     }
     assert result["safe_input"] == ""

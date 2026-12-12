@@ -46,6 +46,7 @@ from agent_guardrails import ContentDocument, GuardrailContext, GuardrailEngine
 
 engine = GuardrailEngine.for_agent("my_agent/guardrails.yaml", profile="billing")
 
+
 async def handle(user_text, request_id, authorized_tools):
     ctx = GuardrailContext(agent_id="billing-agent", profile="billing", request_id=request_id)
     safe_input = engine.enforce(await engine.check_input(user_text, ctx))
@@ -63,19 +64,19 @@ async def handle(user_text, request_id, authorized_tools):
         safe_call = engine.enforce(await engine.check_tool_call(proposed_call, ctx)).call
         result = await execute_tool(safe_call)
         result_context = ctx.model_copy(update={"approved_tool_call": safe_call})
-        checked_result = engine.enforce(await engine.check_tool_result(
-            tool_call_id=safe_call.call_id,
-            tool_name=safe_call.name,
-            content=result.content,
-            evidence_id=result.evidence_id,
-            context=result_context,
-        ))
+        checked_result = engine.enforce(
+            await engine.check_tool_result(
+                tool_call_id=safe_call.call_id,
+                tool_name=safe_call.name,
+                content=result.content,
+                evidence_id=result.evidence_id,
+                context=result_context,
+            )
+        )
         evidence = ContentDocument(
             document_id=result.evidence_id, source=result.source, text=checked_result.content
         )
-        checked = engine.enforce(
-            await engine.check_context([*checked.documents, evidence], ctx)
-        )
+        checked = engine.enforce(await engine.check_context([*checked.documents, evidence], ctx))
 
     draft = await synthesize(safe_input.text, documents=checked.documents)
     output = await engine.check_output(
@@ -103,10 +104,15 @@ Pass an optional `telemetry=` sink with a quick synchronous `emit(event)` to con
 
 From the repository root, run `make install` and `make test eval`. The offline RCA cases exercise actual policy composition with a simulated NeMo verdict. Use agent tests to confirm that blocked calls never reach tools, redacted payloads reach downstream consumers, and required failures stop protected actions. Include benign requests alongside blocked cases. [RCA evaluation cases](../demo/src/demo_rca/eval_cases.yaml)
 
-Before sending live traffic, configure the intended deployment identity and its approved Bedrock profile. Run `make eval-live` with the checked-in synthetic cases. Repeat the borderline cases to distinguish inconsistent verdicts from backend errors. [Bedrock setup](ARCHITECTURE.md#bedrock-setup) · [Borderline model cases](../demo/src/demo_rca/model_eval_cases.yaml)
+Before sending live traffic, configure the intended deployment identity and its approved Bedrock profile. Run `make eval-live` with the checked-in synthetic cases. [Bedrock setup](ARCHITECTURE.md#bedrock-setup)
+
+### Live NeMo release gate
+
+Before releasing a NeMo prompt or model change, set `GUARDRAILS_BEDROCK_MODEL` to the approved deployment model or inference profile and run the live gate.
 
 ```bash
 uv run --locked --all-packages python scripts/compare_nemo_models.py \
-  --model "${GUARDRAILS_BEDROCK_MODEL:-us.anthropic.claude-haiku-5-5}" \
-  --borderline-only --repeats 5
+  --model "$GUARDRAILS_BEDROCK_MODEL" --borderline-only --repeats 5 --release-gate
 ```
+
+The gate requires at least 90% of expected blocks in each of the off-topic and toxic categories, zero false blocks on benign cases, and five valid live verdicts per case with zero backend errors. It exits nonzero if any requirement fails. [Borderline model cases](../demo/src/demo_rca/model_eval_cases.yaml)

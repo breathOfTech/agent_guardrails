@@ -34,7 +34,7 @@ async def test_base_nemo_check_runs_after_cheap_checks(engine: GuardrailEngine) 
     assert decision.allowed
     assert decision.traces[-1].policy_id == "input.nemo_safety"
     assert decision.traces[-1].reason_code == "NEMO_RAIL_PASSED"
-    assert decision.policy_version == "2026.12.5"
+    assert decision.policy_version == "2026.12.6"
     assert decision.simulated
 
 
@@ -274,8 +274,8 @@ async def test_scope_prompt_checks_requested_task_even_with_in_scope_terms() -> 
         ) as engine:
             result = await engine.check_input(text, CONTEXT)
     [prompt] = rendered
-    assert "Determine scope from the user's goal and the requested answer or" in prompt
-    assert "a tag, setting, or theme" in prompt
+    assert "Identify each substantive answer or action requested" in prompt
+    assert "Harmless off-topic requests require yes" in prompt
     assert text in prompt
     assert result.action == GuardrailAction.BLOCK
     assert result.reason_code == "NEMO_SELF_CHECK_INPUT"
