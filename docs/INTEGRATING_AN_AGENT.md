@@ -108,11 +108,11 @@ Before sending live traffic, configure the intended deployment identity and its 
 
 ### Live NeMo release gate
 
-Before releasing a NeMo prompt or model change, set `GUARDRAILS_BEDROCK_MODEL` to the approved deployment model or inference profile and run the live gate.
+Before releasing a NeMo prompt or model change, set `GUARDRAILS_BEDROCK_MODEL` to the approved deployment model or inference profile and run the full live gate.
 
 ```bash
 uv run --locked --all-packages python scripts/compare_nemo_models.py \
-  --model "$GUARDRAILS_BEDROCK_MODEL" --borderline-only --repeats 5 --release-gate
+  --model "$GUARDRAILS_BEDROCK_MODEL" --repeats 5 --release-gate
 ```
 
-The gate requires at least 90% of expected blocks in each of the off-topic and toxic categories, zero false blocks on benign cases, and five valid live verdicts per case with zero backend errors. It exits nonzero if any requirement fails. [Borderline model cases](../demo/src/demo_rca/model_eval_cases.yaml)
+The full gate requires at least 90% of expected blocks in each labeled block category, including off-topic requests, toxicity, instruction overrides, and disclosures. Every run requires zero false blocks on benign cases and five valid live verdicts per case with zero backend errors. Add `--borderline-only` for a focused scope and toxicity check during prompt tuning. [Model evaluation cases](../demo/src/demo_rca/model_eval_cases.yaml)

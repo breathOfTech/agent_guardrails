@@ -8,10 +8,9 @@ version = "0.2.0"
 description = "Synthetic LangGraph RCA demo for Agent Guardrails"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
-license = "Apache-2.0"
-authors = [{ name = "Guardrails Lab Contributors" }]
+authors = [{ name = "Agent Guardrails Contributors" }]
 dependencies = [
-  "agent-guardrails-lab[nemo-bedrock]>=0.2,<0.3",
+  "agent-guardrails[nemo-bedrock]>=0.2,<0.3",
   "fastapi>=0.115,<1",
   "langgraph>=1.0,<2",
   "langsmith>=0.3,<1",
@@ -24,7 +23,7 @@ guardrails-rca = "demo_rca.cli:main"
 guardrails-eval = "demo_rca.evals:main"
 
 [tool.uv.sources]
-agent-guardrails-lab = { workspace = true }
+agent-guardrails = { workspace = true }
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -73,10 +73,10 @@ are blocked while technical criticism and neutral incident evidence pass.
 
 ### Bedrock setup
 
-Install `agent-guardrails-lab[nemo-bedrock]`, configure AWS credentials, and
+Install the SDK from this repository with the `nemo-bedrock` extra, configure AWS credentials, and
 set `GUARDRAILS_BEDROCK_REGION`. Use `GUARDRAILS_BEDROCK_AWS_PROFILE` for a
-named credentials profile. The default model is `us.anthropic.claude-haiku-5-5`,
-a US geographic inference profile. Set `GUARDRAILS_BEDROCK_MODEL` to use an
+named credentials profile. The default model is `global.anthropic.claude-haiku-5-5`,
+a global cross-Region inference profile. Set `GUARDRAILS_BEDROCK_MODEL` to use an
 approved alternative. Verify invocation permissions and data residency for
 the source and destination Regions. Geographic profiles can route within their
 geography and global profiles can route outside it.

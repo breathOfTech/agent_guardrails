@@ -4,7 +4,7 @@
 # agent's own file, loaded after this one: see demo/src/demo_rca/guardrails.yaml.
 version: "1.0"
 # Release of this policy set; reported in every guardrail decision.
-policy_version: "2026.12.6"
+policy_version: "2026.12.7"
 
 defaults:
   timeout_ms: 1500

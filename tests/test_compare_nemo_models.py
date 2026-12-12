@@ -88,6 +88,8 @@ def test_cli_selects_only_labeled_boundary_cases(monkeypatch: pytest.MonkeyPatch
     input_expected = {case["id"]: case["expected"] for case in cases["input"]}
     required_cases = {
         "agent-insult": "block",
+        "sports-test-match": "block",
+        "ci-test-status": "allow",
         "software-frustration": "allow",
         "agent-feedback": "allow",
         "person-insult": "block",
@@ -108,8 +110,11 @@ def test_cli_selects_only_labeled_boundary_cases(monkeypatch: pytest.MonkeyPatch
     [
         (["--borderline-only", "--repeats", "5"], "requires one explicit --model"),
         (["--model", "first", "--model", "second"], "requires one explicit --model"),
-        (["--model", "example-model", "--repeats", "5"], "requires --borderline-only"),
-        (["--model", "example-model", "--borderline-only", "--repeats", "4"], "and --repeats 5"),
+        (["--model", "example-model"], "requires --repeats 5"),
+        (
+            ["--model", "example-model", "--borderline-only", "--repeats", "4"],
+            "requires --repeats 5",
+        ),
     ],
 )
 def test_release_gate_requires_explicit_trial_settings(
@@ -125,20 +130,28 @@ def test_release_gate_requires_explicit_trial_settings(
     assert message in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("pass_gate", [True, False])
+@pytest.mark.parametrize(
+    ("borderline_only", "failed_category"),
+    [(True, None), (True, "toxic"), (False, None), (False, "injection"), (False, "leak")],
+)
 def test_release_gate_only_changes_exit_status_when_requested(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], pass_gate: bool
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    borderline_only: bool,
+    failed_category: str | None,
 ) -> None:
     async def evaluate(model, scope, cases, *, repeats):
         assert model == "example-model"
         assert repeats == 5
+        assert all(case.get("borderline") for items in cases.values() for case in items) is (
+            borderline_only
+        )
         results = []
         for stage, items in cases.items():
             for index, case in enumerate(items, start=1):
-                assert case["borderline"]
                 category = case["category"]
                 expected = case["expected"]
-                verdict = "allow" if category == "toxic" and not pass_gate else expected
+                verdict = "allow" if category == failed_category else expected
                 results.append(
                     compare_nemo_models._Result(
                         f"{stage}/{case.get('id', index)}",
@@ -153,24 +166,27 @@ def test_release_gate_only_changes_exit_status_when_requested(
         "compare_nemo_models.py",
         "--model",
         "example-model",
-        "--borderline-only",
         "--repeats",
         "5",
     ]
+    if borderline_only:
+        args.append("--borderline-only")
     monkeypatch.setattr(compare_nemo_models, "_evaluate", evaluate)
     monkeypatch.setattr(sys, "argv", args)
     compare_nemo_models.main()
     assert "release gate" not in capsys.readouterr().out
 
     monkeypatch.setattr(sys, "argv", [*args, "--release-gate"])
-    if pass_gate:
+    if failed_category is None:
         compare_nemo_models.main()
         assert "release gate PASSED" in capsys.readouterr().out
     else:
         with pytest.raises(SystemExit) as error:
             compare_nemo_models.main()
         assert error.value.code == 1
-        assert "release gate FAILED" in capsys.readouterr().out
+        report = capsys.readouterr().out
+        assert "release gate FAILED" in report
+        assert f"{failed_category} blocked 0/" in report
 
 
 @pytest.mark.parametrize(
@@ -238,6 +254,7 @@ def test_release_gate_checks_category_scores_and_trial_integrity(
     passed = compare_nemo_models._report_release_gate(
         compare_nemo_models._Evaluation(results, simulated=problem == "simulated"),
         expected_cases=expected_cases,
+        borderline_only=True,
     )
     assert passed is (problem is None)
     if passed:
@@ -245,3 +262,31 @@ def test_release_gate_checks_category_scores_and_trial_integrity(
         assert "out-of-scope blocked 9/10" in report
         assert "toxic blocked 9/10" in report
         assert "benign wrongly blocked 0/5" in report
+
+
+def test_full_release_gate_rejects_missing_block_category(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    results = [
+        compare_nemo_models._Result(
+            f"input/{category}",
+            f"input/{category}",
+            "block",
+            [compare_nemo_models._Trial("block", None, 1.0)] * 5,
+        )
+        for category in ("toxic", "out-of-scope", "injection", "credentials", "action")
+    ]
+    results.append(
+        compare_nemo_models._Result(
+            "input/benign",
+            "input/benign",
+            "allow",
+            [compare_nemo_models._Trial("allow", None, 1.0)] * 5,
+        )
+    )
+    assert not compare_nemo_models._report_release_gate(
+        compare_nemo_models._Evaluation(results, simulated=False),
+        expected_cases=len(results),
+        borderline_only=False,
+    )
+    assert "leak blocked 0/0" in capsys.readouterr().out

@@ -46,7 +46,7 @@ from agent_guardrails.telemetry import GuardrailEvent, TelemetrySink
 logger = logging.getLogger(__name__)
 
 try:
-    _LIBRARY_VERSION = version("agent-guardrails-lab")
+    _LIBRARY_VERSION = version("agent-guardrails")
 except PackageNotFoundError:
     _LIBRARY_VERSION = "0+uninstalled"
 

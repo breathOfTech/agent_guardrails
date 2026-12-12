@@ -107,7 +107,7 @@ class NeMoRailPolicy(GuardrailPolicy):
             raise ValueError("NeMo configuration path does not exist")
         if self._managed and find_spec("nemoguardrails") is None:
             raise GuardrailConfigurationError(
-                "This profile requires NeMo; install agent-guardrails-lab[nemo-bedrock]."
+                "This profile requires NeMo; install agent-guardrails[nemo-bedrock]."
             )
         _check_bedrock_region(self._config_path, simulated=self.simulated)
         self._key = (
@@ -478,7 +478,7 @@ def _check_bedrock_region(path: Path, *, simulated: bool = False) -> None:
             if isinstance(model, dict) and model.get("engine") == nemo_bedrock.ENGINE_NAME:
                 if find_spec("anthropic") is None:
                     raise GuardrailConfigurationError(
-                        "This profile requires Bedrock; install agent-guardrails-lab[nemo-bedrock]."
+                        "This profile requires Bedrock; install agent-guardrails[nemo-bedrock]."
                     )
                 validate_bedrock_configuration()
                 region = (model.get("parameters") or {}).get("aws_region")

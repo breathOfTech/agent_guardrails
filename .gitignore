@@ -20,7 +20,7 @@ coverage.xml
 htmlcov/
 
 # `make package` output
-agent-guardrails-lab.tar.gz
+agent-guardrails.tar.gz
 
 # Local secrets (keep the committed template)
 .env

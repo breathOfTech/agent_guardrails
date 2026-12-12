@@ -66,10 +66,10 @@ uv run --locked --all-packages guardrails-eval --offline
 uv run --locked --all-packages guardrails-rca "Why did build 123 fail?" --offline
 ```
 
-The `agent-guardrails-lab` wheel contains the SDK. Install
-`agent-guardrails-lab[nemo-bedrock]` to use the packaged Bedrock policies,
-or `agent-guardrails-rca` to install the demo, its CLI commands, and its
-SDK dependencies.
+Build the SDK and RCA demo wheels from this repository with `make package`.
+The SDK's `nemo-bedrock` extra installs the dependencies for the packaged
+Bedrock policies. The RCA demo wheel provides the CLI commands and declares
+its SDK dependencies.
 
 For the live demo, configure Bedrock credentials and set the guardrail region.
 
@@ -164,17 +164,6 @@ Topic scope is per agent, so it lives only in agent files. Topics that no agent 
 
 List permitted tools in the profile's `tools` field and configure an argument schema and risk rule for each one. The SDK denies tool calls when the resolved profile has no declared tools. [Agent profile example](docs/INTEGRATING_AN_AGENT.md)
 
-## Local semantic checks with Ollama
-
-Ollama is optional. The adapter sends a constrained JSON Schema and rejects
-remote model endpoints unless HTTPS and explicit opt-in are configured. The
-standalone example uses an application-owned input policy and a local Ollama
-model. Start Ollama with the `llama3.2:3b` model available, then run:
-
-```bash
-uv run --locked python examples/ollama_semantic.py --text "Summarize the last build"
-```
-
 ## Alternative LLM backend: the SDK's Claude judge
 
 NeMo is the default LLM layer. The SDK also has its own Claude judge, for policies that need a custom instruction (`semantic_text`) or a dedicated toxicity check (`toxicity`); see `examples/judge_agent.yaml`. These cost an extra model call per stage on top of the base NeMo check.
@@ -195,7 +184,7 @@ providers.add_semantic_judge(
 
 ## NeMo Guardrails (default LLM layer)
 
-The library's `base` profile locks NeMo self-check rails for input, assembled context, and output. The default judge uses the US geographic Bedrock inference profile `us.anthropic.claude-haiku-5-5`. Set `GUARDRAILS_BEDROCK_MODEL` to an approved profile when deploying in a different geography.
+The library's `base` profile locks NeMo self-check rails for input, assembled context, and output. The default judge uses the global Bedrock inference profile `global.anthropic.claude-haiku-5-5`, which can route requests outside your geography. Set `GUARDRAILS_BEDROCK_MODEL` to a geographic profile when data residency requires it.
 
 ```bash
 export GUARDRAILS_BEDROCK_REGION=us-east-1

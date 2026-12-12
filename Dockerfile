@@ -6,7 +6,7 @@ ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
-COPY pyproject.toml uv.lock README.md MANIFEST.in LICENSE ./
+COPY pyproject.toml uv.lock README.md MANIFEST.in ./
 COPY src ./src
 COPY demo ./demo
 RUN uv sync --locked --package agent-guardrails-rca --no-dev --no-editable

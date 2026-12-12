@@ -3,13 +3,12 @@ requires = ["setuptools>=77,<83", "wheel>=0.45,<1"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agent-guardrails-lab"
+name = "agent-guardrails"
 version = "0.2.0"
 description = "Framework-independent, extensible guardrails for AI agents"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
-license = "Apache-2.0"
-authors = [{ name = "Guardrails Lab Contributors" }]
+authors = [{ name = "Agent Guardrails Contributors" }]
 dependencies = [
   "httpx>=0.28,<1",
   "jsonschema>=4.23,<5",

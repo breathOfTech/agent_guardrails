@@ -9,12 +9,12 @@ resolution-markers = [
 
 [manifest]
 members = [
-    "agent-guardrails-lab",
+    "agent-guardrails",
     "agent-guardrails-rca",
 ]
 
 [[package]]
-name = "agent-guardrails-lab"
+name = "agent-guardrails"
 version = "0.2.0"
 source = { editable = "." }
 dependencies = [
@@ -76,7 +76,7 @@ name = "agent-guardrails-rca"
 version = "0.2.0"
 source = { editable = "demo" }
 dependencies = [
-    { name = "agent-guardrails-lab", extra = ["nemo-bedrock"] },
+    { name = "agent-guardrails", extra = ["nemo-bedrock"] },
     { name = "fastapi" },
     { name = "langgraph" },
     { name = "langsmith" },
@@ -86,7 +86,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "agent-guardrails-lab", extras = ["nemo-bedrock"], editable = "." },
+    { name = "agent-guardrails", extras = ["nemo-bedrock"], editable = "." },
     { name = "fastapi", specifier = ">=0.115,<1" },
     { name = "langgraph", specifier = ">=1.0,<2" },
     { name = "langsmith", specifier = ">=0.3,<1" },

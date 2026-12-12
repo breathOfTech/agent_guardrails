@@ -5,12 +5,13 @@
 # SDK's amazon_bedrock engine; region and credentials come from the
 # environment (GUARDRAILS_BEDROCK_REGION, GUARDRAILS_BEDROCK_AWS_PROFILE).
 #
-# The default uses a geographic inference profile. Configure a permitted
-# profile with GUARDRAILS_BEDROCK_MODEL when deploying in another geography.
+# The default uses a global cross-Region inference profile, which can route
+# outside the caller's geography. Set GUARDRAILS_BEDROCK_MODEL to a geographic
+# profile when data residency requires it.
 models:
   - type: main
     engine: amazon_bedrock
-    model: us.anthropic.claude-haiku-5-5
+    model: global.anthropic.claude-haiku-5-5
 
 rails:
   input:

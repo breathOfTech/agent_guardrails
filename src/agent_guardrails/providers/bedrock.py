@@ -171,7 +171,7 @@ class BedrockSemanticJudge:
                 raise GuardrailBackendError(
                     "config",
                     "BedrockSemanticJudge requires the 'bedrock' extra: "
-                    "pip install 'agent-guardrails-lab[bedrock]'",
+                    "pip install 'agent-guardrails[bedrock]'",
                 ) from exc
             self._client = AsyncAnthropicBedrockMantle(
                 aws_region=self.aws_region,

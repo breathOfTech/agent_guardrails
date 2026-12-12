@@ -172,7 +172,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(
-    title="Agent Guardrails Lab",
+    title="Agent Guardrails RCA Demo",
     description="Local demonstration of reusable AI-agent guardrails.",
     lifespan=lifespan,
     docs_url=None,

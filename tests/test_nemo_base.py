@@ -34,7 +34,7 @@ async def test_base_nemo_check_runs_after_cheap_checks(engine: GuardrailEngine) 
     assert decision.allowed
     assert decision.traces[-1].policy_id == "input.nemo_safety"
     assert decision.traces[-1].reason_code == "NEMO_RAIL_PASSED"
-    assert decision.policy_version == "2026.12.6"
+    assert decision.policy_version == "2026.12.7"
     assert decision.simulated
 
 

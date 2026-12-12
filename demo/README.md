@@ -3,8 +3,8 @@
 A read-only, synthetic root-cause-analysis agent built on LangGraph. The demo
 uses the Agent Guardrails SDK for input, tool, model-context, and output checks.
 
-Install the `agent-guardrails-rca` distribution alongside its matching SDK
-release. Run a deterministic regression set without an AWS account.
+Install the RCA demo and matching SDK wheels built from this repository.
+Run a deterministic regression set without an AWS account.
 
 ```bash
 guardrails-eval --offline

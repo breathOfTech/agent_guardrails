@@ -231,7 +231,7 @@ def test_review_becomes_block_and_policy_version_is_set() -> None:
     config = load_configs(LIBRARY_CONFIG, AGENT_CONFIG)
     profile = resolve_profile(config, "rca-readonly")
     assert profile.review_action == "block"
-    assert profile.policy_version == "2026.12.6"
+    assert profile.policy_version == "2026.12.7"
 
 
 @pytest.mark.parametrize(
