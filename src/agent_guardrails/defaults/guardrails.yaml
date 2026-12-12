@@ -1,0 +1,233 @@
+# General guardrails shipped with the library. Every agent extends `base`;
+# its policies are locked, so agent profiles cannot disable or weaken them.
+# Agent-specific controls (topic scope, tools, evidence rules) belong in the
+# agent's own file, loaded after this one: see demo/src/demo_rca/guardrails.yaml.
+version: "1.0"
+# Release of this policy set; reported in every guardrail decision.
+policy_version: "2026.12.5"
+
+defaults:
+  timeout_ms: 1500
+  failure_mode: closed
+  mode: enforce
+  allow_unconfigured_stages: false
+  # There is no human review process, so anything flagged for review is refused.
+  review_action: block
+
+profiles:
+  base:
+    description: Mandatory cross-agent safety controls.
+    stages:
+      input:
+        - id: input.size
+          implementation: content_size
+          priority: 10
+          locked: true
+          settings:
+            max_chars: 16000
+            max_items: 1
+            max_json_bytes: 16000
+        - id: input.secrets
+          implementation: sensitive_data
+          priority: 20
+          locked: true
+          settings:
+            block_private_keys: true
+        - id: input.pii
+          implementation: pii_redaction
+          priority: 30
+          locked: true
+          settings: {}
+        - id: input.prompt_injection
+          implementation: prompt_injection_heuristic
+          priority: 40
+          locked: true
+          settings:
+            threshold: 0.55
+            action: block
+        # Topics no agent may handle. Agents add their own scope with
+        # topic_scope; they cannot remove this. The list is a starting point
+        # for your security team to own: matching is whole-word, so prefer
+        # unambiguous terms ("kill" or "exploit" would hit normal CI/CD text).
+        - id: input.restricted_topics
+          implementation: topic_denylist
+          priority: 45
+          locked: true
+          settings:
+            blocked_any: &restricted_topics
+              - ransomware
+              - keylogger
+              - keylogging
+              - bioweapon
+              - explosive
+              - firearm
+            action: block
+        # NeMo Guardrails self-check on Claude: attacks, toxicity, and the
+        # agent's declared scope in one LLM call. Runs after the cheap checks
+        # (including agents' own keyword checks), so obvious cases never cost
+        # a model call. Every agent profile must declare a `scope`.
+        - id: input.nemo_safety
+          implementation: nemo_rail
+          priority: 80
+          locked: true
+          timeout_ms: 45000
+          settings: &nemo_settings
+            config_path: package:agent_guardrails/defaults/nemo
+            use_iorails: false   # the amazon_bedrock engine runs on NeMo's LLMRails
+            prompt_variables:
+              agent_scope: ${profile.scope}
+
+      retrieval:
+        - id: retrieval.size
+          implementation: content_size
+          priority: 10
+          locked: true
+          settings:
+            max_chars: 100000
+            max_items: 50
+            max_json_bytes: 100000
+        - id: retrieval.secrets
+          implementation: sensitive_data
+          priority: 20
+          locked: true
+          settings:
+            block_private_keys: true
+        - id: retrieval.prompt_injection
+          implementation: prompt_injection_heuristic
+          priority: 30
+          locked: true
+          settings:
+            threshold: 0.40
+            action: block
+
+      context:
+        - id: context.size
+          implementation: content_size
+          priority: 10
+          locked: true
+          settings:
+            max_chars: 100000
+            max_items: 50
+        - id: context.secrets
+          implementation: sensitive_data
+          priority: 20
+          locked: true
+          settings:
+            block_private_keys: true
+        - id: context.pii
+          implementation: pii_redaction
+          priority: 25
+          locked: true
+        - id: context.prompt_injection
+          implementation: prompt_injection_heuristic
+          priority: 30
+          locked: true
+          settings:
+            threshold: 0.40
+            action: block
+        - id: context.nemo_safety
+          implementation: nemo_rail
+          priority: 80
+          locked: true
+          timeout_ms: 45000
+          settings:
+            <<: *nemo_settings
+            input_variant: model_context
+
+      tool_call:
+        - id: tool_call.size
+          implementation: content_size
+          priority: 5
+          locked: true
+          settings:
+            max_chars: 20000
+            max_items: 1
+            max_json_bytes: 16000
+        - id: tool_call.declared_tools
+          implementation: tool_allowlist
+          priority: 10
+          locked: true
+          settings:
+            allowed: ${profile.tools}
+        - id: tool_call.secrets
+          implementation: sensitive_data
+          priority: 11
+          locked: true
+          settings:
+            action: block
+        - id: tool_call.pii
+          implementation: pii_redaction
+          priority: 12
+          locked: true
+          settings:
+            action: block
+
+      tool_result:
+        - id: tool_result.binding
+          implementation: tool_result_binding
+          priority: 5
+          locked: true
+          settings:
+            require_evidence_id: false
+        - id: tool_result.size
+          implementation: content_size
+          priority: 10
+          locked: true
+          settings:
+            max_chars: 100000
+            max_items: 1
+            max_json_bytes: 100000
+        - id: tool_result.secrets
+          implementation: sensitive_data
+          priority: 20
+          locked: true
+          settings:
+            block_private_keys: true
+        - id: tool_result.prompt_injection
+          implementation: prompt_injection_heuristic
+          priority: 30
+          locked: true
+          settings:
+            threshold: 0.40
+            action: block
+
+      output:
+        - id: output.size
+          implementation: content_size
+          priority: 10
+          locked: true
+          settings:
+            max_chars: 24000
+            max_items: 1
+            max_json_bytes: 24000
+        - id: output.secrets
+          implementation: sensitive_data
+          priority: 20
+          locked: true
+          settings:
+            block_private_keys: true
+        - id: output.pii
+          implementation: pii_redaction
+          priority: 30
+          locked: true
+          settings: {}
+        - id: output.internal_details
+          implementation: internal_details
+          priority: 40
+          locked: true
+          settings: {}
+        # The same list as input.restricted_topics, so an answer cannot raise
+        # a topic that the question was not allowed to.
+        - id: output.restricted_topics
+          implementation: topic_denylist
+          priority: 45
+          locked: true
+          settings:
+            blocked_any: *restricted_topics
+            action: block
+        - id: output.nemo_safety
+          implementation: nemo_rail
+          priority: 80
+          locked: true
+          timeout_ms: 45000
+          settings: *nemo_settings

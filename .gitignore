@@ -1,0 +1,36 @@
+# Virtual environments
+.venv/
+
+# Python bytecode and packaging metadata
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Coverage reports
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# `make package` output
+agent-guardrails-lab.tar.gz
+
+# Local secrets (keep the committed template)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store

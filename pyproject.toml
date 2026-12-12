@@ -1,0 +1,92 @@
+[build-system]
+requires = ["setuptools>=77,<83", "wheel>=0.45,<1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-guardrails-lab"
+version = "0.2.0"
+description = "Framework-independent, extensible guardrails for AI agents"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = "Apache-2.0"
+authors = [{ name = "Guardrails Lab Contributors" }]
+dependencies = [
+  "httpx>=0.28,<1",
+  "jsonschema>=4.23,<5",
+  "pydantic>=2.11,<3",
+  "PyYAML>=6.0.2,<7",
+]
+
+[project.optional-dependencies]
+bedrock = [
+  "anthropic[bedrock]>=2.20,<3",
+]
+nemo = [
+  "nemoguardrails>=0.25,<0.27",
+]
+nemo-bedrock = [
+  "nemoguardrails>=0.25,<0.27",
+  "anthropic[bedrock]>=2.20,<3",
+]
+
+[dependency-groups]
+dev = [
+  "mypy>=1.14,<2",
+  "types-jsonschema>=4.23,<5",
+  "types-PyYAML>=6.0.12,<7",
+  "pytest>=8.3,<10",
+  "pytest-asyncio>=0.25,<2",
+  "pytest-cov>=6,<8",
+  "ruff>=0.9,<1",
+]
+
+[tool.uv.workspace]
+members = ["demo"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["agent_guardrails*"]
+
+[tool.setuptools.package-data]
+"agent_guardrails" = ["py.typed"]
+"agent_guardrails.defaults" = ["*.yaml", "nemo/*.yml"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+# NeMo Guardrails warns about its own internal deprecations on import.
+filterwarnings = ["ignore::DeprecationWarning:nemoguardrails.*"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "demo/src"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM", "ASYNC", "S", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+no_implicit_optional = true
+check_untyped_defs = true
+packages = ["agent_guardrails", "demo_rca"]
+
+[[tool.mypy.overrides]]
+# Optional extra; imported lazily only when a NeMo policy is configured.
+module = ["nemoguardrails", "nemoguardrails.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
+
+[[tool.mypy.overrides]]
+# Installed with the nemo extra; its stubs need a newer Python than our target.
+module = ["numpy", "numpy.*"]
+follow_imports = "skip"
+follow_imports_for_stubs = true

@@ -1,0 +1,10 @@
+include README.md SECURITY.md LICENSE
+include Dockerfile .dockerignore docker-compose.yml Makefile uv.lock
+# Keep the source checkout useful for workspace tests and container builds.
+include demo/LICENSE demo/README.md demo/pyproject.toml
+recursive-include demo/src *.py *.typed *.yaml
+recursive-include docs *.md
+recursive-include docs/assets *.png *.excalidraw
+recursive-include examples *.py *.yaml *.yml
+recursive-include scripts *.py
+recursive-include tests *.py *.yaml *.yml

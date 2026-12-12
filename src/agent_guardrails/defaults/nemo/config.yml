@@ -1,0 +1,21 @@
+# NeMo Guardrails rails shipped with the library and bound, locked, in the base
+# profile. The self-check prompt covers attacks, toxicity, and scope together.
+# The SDK retries a malformed verdict once within the stage's time budget.
+# The model is Claude on Bedrock through the
+# SDK's amazon_bedrock engine; region and credentials come from the
+# environment (GUARDRAILS_BEDROCK_REGION, GUARDRAILS_BEDROCK_AWS_PROFILE).
+#
+# The default uses a geographic inference profile. Configure a permitted
+# profile with GUARDRAILS_BEDROCK_MODEL when deploying in another geography.
+models:
+  - type: main
+    engine: amazon_bedrock
+    model: us.anthropic.claude-haiku-5-5
+
+rails:
+  input:
+    flows:
+      - self check input
+  output:
+    flows:
+      - self check output

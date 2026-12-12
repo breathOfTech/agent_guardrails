@@ -1,0 +1,42 @@
+services:
+  guardrails-demo:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      GUARDRAILS_DEMO_MODE: "${GUARDRAILS_DEMO_MODE:-offline}"
+      GUARDRAILS_DEMO_ALLOW_ANONYMOUS_OFFLINE: "1"
+      GUARDRAILS_BEDROCK_REGION: "${GUARDRAILS_BEDROCK_REGION:-}"
+      GUARDRAILS_BEDROCK_MODEL: "${GUARDRAILS_BEDROCK_MODEL:-}"
+      GUARDRAILS_BEDROCK_MAX_CONCURRENT: "${GUARDRAILS_BEDROCK_MAX_CONCURRENT:-12}"
+      GUARDRAILS_BEDROCK_MAX_QUEUED: "${GUARDRAILS_BEDROCK_MAX_QUEUED:-16}"
+      GUARDRAILS_BEDROCK_QUEUE_TIMEOUT_SECONDS: "${GUARDRAILS_BEDROCK_QUEUE_TIMEOUT_SECONDS:-2.0}"
+      GUARDRAILS_API_TOKEN: "${GUARDRAILS_API_TOKEN:-}"
+      GUARDRAILS_DEMO_API_GLOBAL_PER_MINUTE: "${GUARDRAILS_DEMO_API_GLOBAL_PER_MINUTE:-120}"
+      GUARDRAILS_DEMO_API_PEER_PER_MINUTE: "${GUARDRAILS_DEMO_API_PEER_PER_MINUTE:-60}"
+      GUARDRAILS_DEMO_METRICS_GLOBAL_PER_MINUTE: "${GUARDRAILS_DEMO_METRICS_GLOBAL_PER_MINUTE:-120}"
+      GUARDRAILS_DEMO_METRICS_PEER_PER_MINUTE: "${GUARDRAILS_DEMO_METRICS_PEER_PER_MINUTE:-60}"
+    command:
+      - uvicorn
+      - demo_rca.api:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --no-server-header
+      - --no-proxy-headers
+      - --timeout-graceful-shutdown
+      - "20"
+    stop_grace_period: 25s
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid,nodev
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 128
+    mem_limit: 512m
+    cpus: 1.0
+    restart: unless-stopped

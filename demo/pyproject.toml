@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77,<83", "wheel>=0.45,<1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-guardrails-rca"
+version = "0.2.0"
+description = "Synthetic LangGraph RCA demo for Agent Guardrails"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = "Apache-2.0"
+authors = [{ name = "Guardrails Lab Contributors" }]
+dependencies = [
+  "agent-guardrails-lab[nemo-bedrock]>=0.2,<0.3",
+  "fastapi>=0.115,<1",
+  "langgraph>=1.0,<2",
+  "langsmith>=0.3,<1",
+  "typing-extensions>=4.12,<5",
+  "uvicorn[standard]>=0.34,<1",
+]
+
+[project.scripts]
+guardrails-rca = "demo_rca.cli:main"
+guardrails-eval = "demo_rca.evals:main"
+
+[tool.uv.sources]
+agent-guardrails-lab = { workspace = true }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["demo_rca*"]
+
+[tool.setuptools.package-data]
+"demo_rca" = ["py.typed", "*.yaml"]

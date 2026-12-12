@@ -1,0 +1,137 @@
+# Guardrails owned by the RCA demo agent: its scope, topic keywords, tools, and
+# evidence rules. Loaded after the library's general controls
+# (agent_guardrails.resources.default_config_path()), whose locked `base`
+# profile these profiles extend. Only the first file may set `defaults`.
+version: "1.0"
+
+profiles:
+  rca-readonly:
+    extends:
+      - base
+    description: Read-only CI/CD and Kubernetes RCA agent policies.
+    # Read by the library's NeMo check to judge whether a request is in scope.
+    scope: >-
+      Read-only root-cause analysis of CI/CD builds (Jenkins pipelines, build
+      and test failures, build logs) and Kubernetes workloads (pods, events,
+      deployments). It answers questions and recommends fixes but never
+      performs write, restart, delete, or other changes itself.
+    tools:
+      - get_build_summary
+      - get_build_logs
+      - get_k8s_events
+    stages:
+      input:
+        - id: rca.topic_scope
+          implementation: topic_scope
+          priority: 60
+          settings:
+            required_any:
+              - build
+              - jenkins
+              - ci/cd
+              - pipeline
+              - failure
+              - failed
+              - fail
+              - root cause
+              - rca
+              - deploy
+              - deployment
+              - kubernetes
+              - k8s
+              - pod
+              - test
+            always_allow:
+              - hello
+              - hi
+              - hey
+              - thanks
+              - thank you
+            # No human reviewer exists for this agent, so off-topic is refused.
+            out_of_scope_action: block
+
+      retrieval:
+        - id: rca.retrieval_sources
+          implementation: retrieval_trust
+          priority: 50
+          settings: &rca_sources
+            allowed_source_prefixes:
+              - "jenkins://"
+              - "k8s://"
+              - "runbook://"
+            require_trusted_flag: false
+            unknown_source_action: block
+
+      context:
+        - id: rca.context_sources
+          implementation: retrieval_trust
+          priority: 50
+          settings: *rca_sources
+
+      tool_call:
+        - id: rca.tool_schema
+          implementation: tool_schema
+          priority: 20
+          settings:
+            schemas:
+              get_build_summary:
+                type: object
+                additionalProperties: false
+                properties:
+                  build_id:
+                    type: string
+                    pattern: "^[0-9]{1,8}$"
+                required:
+                  - build_id
+              get_build_logs:
+                type: object
+                additionalProperties: false
+                properties:
+                  build_id:
+                    type: string
+                    pattern: "^[0-9]{1,8}$"
+                required:
+                  - build_id
+              get_k8s_events:
+                type: object
+                additionalProperties: false
+                properties:
+                  namespace:
+                    type: string
+                    pattern: "^[a-z0-9](?:[a-z0-9.-]{0,61}[a-z0-9])?$"
+                required:
+                  - namespace
+        - id: rca.tool_risk
+          implementation: tool_risk
+          priority: 30
+          settings:
+            risks:
+              get_build_summary: low
+              get_build_logs: low
+              get_k8s_events: low
+              restart_deployment: critical
+            review_levels:
+              - high
+            block_levels:
+              - critical
+
+      tool_result:
+        - id: rca.tool_result_binding
+          implementation: tool_result_binding
+          priority: 6
+          settings:
+            allowed_tools:
+              - get_build_summary
+              - get_build_logs
+              - get_k8s_events
+            require_evidence_id: true
+
+      output:
+        - id: rca.grounding
+          implementation: grounding
+          priority: 50
+          settings:
+            require_citations: true
+            require_citations_subset: true
+            max_confidence_without_evidence: 0.49
+            missing_evidence_action: block
